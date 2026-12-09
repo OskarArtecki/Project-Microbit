@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microbit Arcade</title>
+</head>
+<body>
+  <h1>Microbit Arcade</h1>
+
+  <h2>Dodaj wynik (test)</h2>
+  <input id="player" placeholder="ID gracza">
+  <input id="score" type="number" placeholder="Wynik">
+  <button id="send">Wyślij</button>
+  <p id="status"></p>
+
+  <h2>Ranking TOP 10</h2>
+  <ol id="ranking"></ol>
+
+  <script>
+    async function loadRanking() {
+      const res = await fetch('/api/ranking');
+      const data = await res.json();
+
+      const list = document.getElementById('ranking');
+      list.innerHTML = '';
+
+      data.forEach(row => {
+        const li = document.createElement('li');
+        li.textContent = row.player_id + ' – ' + row.score;
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('send').addEventListener('click', async () => {
+      const player_id = document.getElementById('player').value;
+      const score = parseInt(document.getElementById('score').value, 10);
+      const status = document.getElementById('status');
+
+      const res = await fetch('/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_id, score })
+      });
+
+     const text = await res.text();
+status.textContent = res.ok ? 'Zapisano!' : 'Błąd ' + res.status + ': ' + text;
+      loadRanking();
+    });
+
+    loadRanking();
+  </script>
+</body>
+</html>
