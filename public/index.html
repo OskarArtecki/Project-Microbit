@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Microbit Arcade</title>
+  <title>Spadające Bloki</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Microbit Arcade</h1>
+  <h1>Spadające Bloki</h1>
 
   <!-- Wprowadzanie nicku gracza -->
   <h2>Wprowadź swój nick</h2>
@@ -32,18 +33,10 @@
 
   </div>
 
-  <h2>Dodaj wynik (test)</h2>
-  <input id="player" placeholder="ID gracza">
-  <input id="score" type="number" placeholder="Wynik">
-  <button id="send">Wyślij</button>
-  <p id="status"></p>
-
-  <!-- Pole na linię z Micro:bit -->
-  <h2>Wynik z Micro:bit</h2>
-  <input id="linia" placeholder="np. kot;37">
-  <button id="wyslijLinie">Wyślij linię</button>
+  <!-- Informacja o zapisanym wyniku -->
   <p id="statusLinii"></p>
 
+  <!-- Ranking graczy -->
   <h2>Ranking TOP 10</h2>
   <ol id="ranking"></ol>
 
@@ -116,23 +109,6 @@
       });
     }
 
-    // Ręczne dodawanie wyników
-    document.getElementById('send').addEventListener('click', async () => {
-      const player_id = document.getElementById('player').value;
-      const score = parseInt(document.getElementById('score').value, 10);
-      const status = document.getElementById('status');
-
-      const res = await fetch('/api/score', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ player_id, score })
-      });
-
-      const text = await res.text();
-      status.textContent = res.ok ? 'Zapisano!' : 'Błąd ' + res.status + ': ' + text;
-      loadRanking();
-    });
-
     // Wysyłanie wyniku do API
     async function wyslijLinie(linia) {
       const czesci = linia.trim().split(';');
@@ -146,18 +122,16 @@
       });
 
       const text = await res.text();
+
       document.getElementById('statusLinii').textContent =
         res.ok ? 'Zapisano: ' + player_id + ' – ' + score : 'Błąd ' + res.status + ': ' + text;
 
       loadRanking();
     }
 
-    // Obsługa przycisku wysyłania linii
-    document.getElementById('wyslijLinie').addEventListener('click', () => {
-      wyslijLinie(document.getElementById('linia').value);
-    });
-
+    // Załadowanie rankingu po otwarciu strony
     loadRanking();
+
   </script>
 </body>
 </html>
