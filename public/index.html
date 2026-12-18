@@ -7,16 +7,30 @@
 </head>
 <body>
   <h1>Microbit Arcade</h1>
-  <h2>Zagraj w grę</h2>
 
-  <iframe
-    id="microbit"
-    src="https://makecode.microbit.org/---run?id=_MJzLFXK7C41b"
-    width="500"
-    height="600"
-    style="border: none; display: block;"
-    allowfullscreen>
-  </iframe>
+  <!-- Wprowadzanie nicku gracza -->
+  <h2>Wprowadź swój nick</h2>
+
+  <input id="nickname" type="text" placeholder="Twój nick" maxlength="20">
+  <button id="startGame">Rozpocznij grę</button>
+
+  <p id="nickStatus"></p>
+
+  <!-- Ukryty symulator gry -->
+  <div id="gameContainer" style="display: none;">
+
+    <h2>Zagraj w grę</h2>
+
+    <iframe
+      id="microbit"
+      data-src="https://makecode.microbit.org/---run?id=_MJzLFXK7C41b"
+      width="500"
+      height="600"
+      style="border: none; display: block;"
+      allowfullscreen>
+    </iframe>
+
+  </div>
 
   <h2>Dodaj wynik (test)</h2>
   <input id="player" placeholder="ID gracza">
@@ -24,7 +38,7 @@
   <button id="send">Wyślij</button>
   <p id="status"></p>
 
-  <!-- NOWE: pole na linię z Micro:bit -->
+  <!-- Pole na linię z Micro:bit -->
   <h2>Wynik z Micro:bit</h2>
   <input id="linia" placeholder="np. kot;37">
   <button id="wyslijLinie">Wyślij linię</button>
@@ -35,11 +49,40 @@
 
   <script>
 
+    // Aktualny gracz
+    let currentPlayer = "";
+
+    // Rozpoczęcie gry
+    document.getElementById("startGame").addEventListener("click", function () {
+      const nick = document.getElementById("nickname").value.trim();
+
+      if (nick === "" || nick.includes(";")) {
+        document.getElementById("nickStatus").textContent =
+          "Wprowadź poprawny nick bez średnika!";
+        return;
+      }
+
+      currentPlayer = nick;
+
+      document.getElementById("nickStatus").textContent =
+        "Grasz jako: " + currentPlayer;
+
+      document.getElementById("gameContainer").style.display = "block";
+
+      const microbit = document.getElementById("microbit");
+      microbit.src = microbit.dataset.src;
+
+      document.getElementById("nickname").disabled = true;
+      document.getElementById("startGame").disabled = true;
+    });
+
     // Automatyczne odbieranie wyniku z gry
     window.addEventListener("message", function (event) {
       if (event.origin !== "https://makecode.microbit.org") return;
 
       if (event.source !== document.getElementById("microbit").contentWindow) return;
+
+      if (currentPlayer === "") return;
 
       if (event.data?.type === "messagepacket" &&
           event.data.channel === "wynik" &&
@@ -50,10 +93,15 @@
 
         console.log("Odebrano wynik:", wynik);
 
-        wyslijLinie(wynik);
+        const punkty = wynik.split(";")[1];
+
+        if (!punkty || !/^\d+$/.test(punkty)) return;
+
+        wyslijLinie(currentPlayer + ";" + punkty);
       }
     });
 
+    // Pobieranie rankingu
     async function loadRanking() {
       const res = await fetch('/api/ranking');
       const data = await res.json();
@@ -68,6 +116,7 @@
       });
     }
 
+    // Ręczne dodawanie wyników
     document.getElementById('send').addEventListener('click', async () => {
       const player_id = document.getElementById('player').value;
       const score = parseInt(document.getElementById('score').value, 10);
@@ -84,7 +133,7 @@
       loadRanking();
     });
 
-    // NOWE: wysyłanie jednej linii typu "kot;37"
+    // Wysyłanie wyniku do API
     async function wyslijLinie(linia) {
       const czesci = linia.trim().split(';');
       const player_id = czesci[0];
@@ -103,7 +152,7 @@
       loadRanking();
     }
 
-    // NOWE: podpięcie przycisku
+    // Obsługa przycisku wysyłania linii
     document.getElementById('wyslijLinie').addEventListener('click', () => {
       wyslijLinie(document.getElementById('linia').value);
     });
