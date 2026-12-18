@@ -7,6 +7,16 @@
 </head>
 <body>
   <h1>Microbit Arcade</h1>
+  <h2>Zagraj w grę</h2>
+
+  <iframe
+    id="microbit"
+    src="https://makecode.microbit.org/---run?id=_MJzLFXK7C41b"
+    width="500"
+    height="600"
+    style="border: none; display: block;"
+    allowfullscreen>
+  </iframe>
 
   <h2>Dodaj wynik (test)</h2>
   <input id="player" placeholder="ID gracza">
@@ -24,6 +34,26 @@
   <ol id="ranking"></ol>
 
   <script>
+
+    // Automatyczne odbieranie wyniku z gry
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://makecode.microbit.org") return;
+
+      if (event.source !== document.getElementById("microbit").contentWindow) return;
+
+      if (event.data?.type === "messagepacket" &&
+          event.data.channel === "wynik" &&
+          event.data.data instanceof Uint8Array) {
+
+        const decoder = new TextDecoder();
+        const wynik = decoder.decode(event.data.data);
+
+        console.log("Odebrano wynik:", wynik);
+
+        wyslijLinie(wynik);
+      }
+    });
+
     async function loadRanking() {
       const res = await fetch('/api/ranking');
       const data = await res.json();
