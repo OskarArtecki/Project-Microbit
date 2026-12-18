@@ -43,8 +43,8 @@
         body: JSON.stringify({ player_id, score })
       });
 
-     const text = await res.text();
-status.textContent = res.ok ? 'Zapisano!' : 'Błąd ' + res.status + ': ' + text;
+      const text = await res.text();
+      status.textContent = res.ok ? 'Zapisano!' : 'Błąd ' + res.status + ': ' + text;
       loadRanking();
     });
 
