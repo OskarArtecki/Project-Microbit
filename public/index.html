@@ -14,6 +14,12 @@
   <button id="send">Wyślij</button>
   <p id="status"></p>
 
+  <!-- NOWE: pole na linię z Micro:bit -->
+  <h2>Wynik z Micro:bit</h2>
+  <input id="linia" placeholder="np. kot;37">
+  <button id="wyslijLinie">Wyślij linię</button>
+  <p id="statusLinii"></p>
+
   <h2>Ranking TOP 10</h2>
   <ol id="ranking"></ol>
 
@@ -46,6 +52,30 @@
       const text = await res.text();
       status.textContent = res.ok ? 'Zapisano!' : 'Błąd ' + res.status + ': ' + text;
       loadRanking();
+    });
+
+    // NOWE: wysyłanie jednej linii typu "kot;37"
+    async function wyslijLinie(linia) {
+      const czesci = linia.trim().split(';');
+      const player_id = czesci[0];
+      const score = parseInt(czesci[1], 10);
+
+      const res = await fetch('/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_id, score })
+      });
+
+      const text = await res.text();
+      document.getElementById('statusLinii').textContent =
+        res.ok ? 'Zapisano: ' + player_id + ' – ' + score : 'Błąd ' + res.status + ': ' + text;
+
+      loadRanking();
+    }
+
+    // NOWE: podpięcie przycisku
+    document.getElementById('wyslijLinie').addEventListener('click', () => {
+      wyslijLinie(document.getElementById('linia').value);
     });
 
     loadRanking();
