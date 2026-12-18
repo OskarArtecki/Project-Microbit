@@ -3,21 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Microbit Arcade</title>
+  <title>Spadające Bloki</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Microbit Arcade</h1>
+  <h1>Spadające Bloki</h1>
 
-  <h2>Dodaj wynik (test)</h2>
-  <input id="player" placeholder="ID gracza">
-  <input id="score" type="number" placeholder="Wynik">
-  <button id="send">Wyślij</button>
-  <p id="status"></p>
+  <!-- Wprowadzanie nicku gracza -->
+  <h2>Wprowadź swój nick</h2>
 
+  <input id="nickname" type="text" placeholder="Twój nick" maxlength="20">
+  <button id="startGame">Rozpocznij grę</button>
+
+  <p id="nickStatus"></p>
+
+  <!-- Ukryty symulator gry -->
+  <div id="gameContainer" style="display: none;">
+
+    <h2>Zagraj w grę</h2>
+
+    <iframe
+      id="microbit"
+      data-src="https://makecode.microbit.org/---run?id=_MJzLFXK7C41b"
+      width="500"
+      height="600"
+      style="border: none; display: block;"
+      allowfullscreen>
+    </iframe>
+
+  </div>
+
+  <!-- Informacja o zapisanym wyniku -->
+  <p id="statusLinii"></p>
+
+  <!-- Ranking graczy -->
   <h2>Ranking TOP 10</h2>
   <ol id="ranking"></ol>
 
   <script>
+
+    // Aktualny gracz
+    let currentPlayer = "";
+
+    // Rozpoczęcie gry
+    document.getElementById("startGame").addEventListener("click", function () {
+      const nick = document.getElementById("nickname").value.trim();
+
+      if (nick === "" || nick.includes(";")) {
+        document.getElementById("nickStatus").textContent =
+          "Wprowadź poprawny nick bez średnika!";
+        return;
+      }
+
+      currentPlayer = nick;
+
+      document.getElementById("nickStatus").textContent =
+        "Grasz jako: " + currentPlayer;
+
+      document.getElementById("gameContainer").style.display = "block";
+
+      const microbit = document.getElementById("microbit");
+      microbit.src = microbit.dataset.src;
+
+      document.getElementById("nickname").disabled = true;
+      document.getElementById("startGame").disabled = true;
+    });
+
+    // Automatyczne odbieranie wyniku z gry
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://makecode.microbit.org") return;
+
+      if (event.source !== document.getElementById("microbit").contentWindow) return;
+
+      if (currentPlayer === "") return;
+
+      if (event.data?.type === "messagepacket" &&
+          event.data.channel === "wynik" &&
+          event.data.data instanceof Uint8Array) {
+
+        const decoder = new TextDecoder();
+        const wynik = decoder.decode(event.data.data);
+
+        console.log("Odebrano wynik:", wynik);
+
+        const punkty = wynik.split(";")[1];
+
+        if (!punkty || !/^\d+$/.test(punkty)) return;
+
+        wyslijLinie(currentPlayer + ";" + punkty);
+      }
+    });
+
+    // Pobieranie rankingu
     async function loadRanking() {
       const res = await fetch('/api/ranking');
       const data = await res.json();
@@ -32,10 +109,11 @@
       });
     }
 
-    document.getElementById('send').addEventListener('click', async () => {
-      const player_id = document.getElementById('player').value;
-      const score = parseInt(document.getElementById('score').value, 10);
-      const status = document.getElementById('status');
+    // Wysyłanie wyniku do API
+    async function wyslijLinie(linia) {
+      const czesci = linia.trim().split(';');
+      const player_id = czesci[0];
+      const score = parseInt(czesci[1], 10);
 
       const res = await fetch('/api/score', {
         method: 'POST',
@@ -44,11 +122,16 @@
       });
 
       const text = await res.text();
-      status.textContent = res.ok ? 'Zapisano!' : 'Błąd ' + res.status + ': ' + text;
-      loadRanking();
-    });
 
+      document.getElementById('statusLinii').textContent =
+        res.ok ? 'Zapisano: ' + player_id + ' – ' + score : 'Błąd ' + res.status + ': ' + text;
+
+      loadRanking();
+    }
+
+    // Załadowanie rankingu po otwarciu strony
     loadRanking();
+
   </script>
 </body>
 </html>

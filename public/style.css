@@ -1,0 +1,97 @@
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&display=swap');
+
+body {
+    background-color: #BDE0FE;
+    text-align: center;
+}
+
+/* Główny tytuł gry */
+h1 {
+    font-family: 'Bungee', sans-serif;
+    font-size: 55px;
+    color: #163A70;
+    text-shadow: 3px 3px 0px #FFFFFF;
+}
+
+/* Nagłówki */
+h2 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: #24518C;
+}
+
+/* Pole wprowadzania nicku */
+#nickname {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 20px;
+    padding: 14px 20px;
+    width: 230px;
+    border: 3px solid #639FE5;
+    border-radius: 15px;
+    background-color: white;
+    color: #163A70;
+    text-align: center;
+    outline: none;
+    box-shadow: 0 5px 0 #91BFEA;
+    transition: all 0.2s ease;
+}
+
+/* Podpowiedź w polu nicku */
+#nickname::placeholder {
+    color: #829DBD;
+}
+
+/* Pole nicku po kliknięciu */
+#nickname:focus {
+    border-color: #3478D4;
+    box-shadow: 0 0 15px rgba(52, 120, 212, 0.5);
+    transform: translateY(-2px);
+}
+
+/* Przycisk rozpoczęcia gry */
+#startGame {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 15px 28px;
+    margin-left: 12px;
+    border: 3px solid #E8890C;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #FFD65A, #FFA726);
+    color: #713A00;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #D97800;
+    transition: all 0.15s ease;
+}
+
+/* Najechanie myszką */
+#startGame:hover:not(:disabled) {
+    background: linear-gradient(180deg, #FFE481, #FFB938);
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #D97800;
+}
+
+/* Wciśnięcie przycisku */
+#startGame:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 #D97800;
+}
+
+/* Nieaktywny przycisk */
+#startGame:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Symulator */
+iframe {
+    display: block;
+    margin: -140px auto 0;
+}
+
+/* Ranking */
+ol {
+    padding: 0;
+    list-style-position: inside;
+}
